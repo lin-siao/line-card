@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電子名片</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --main:#06c755; --dark:#1f2937; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; background:#f0f2f5; min-height:100vh; display:flex; justify-content:center; padding:20px; }
+  .card { width:100%; max-width:380px; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.12); align-self:flex-start; }
+  .cover { height:110px; background:linear-gradient(135deg,var(--main),#0a8f3f); }
+  .avatar { width:104px; height:104px; border-radius:50%; border:4px solid #fff; margin:-52px auto 0; display:block; object-fit:cover; background:#ddd; }
+  .info { text-align:center; padding:12px 24px 8px; }
+  .name { font-size:24px; font-weight:700; color:var(--dark); }
+  .title { color:#6b7280; margin-top:4px; }
+  .company { color:var(--main); font-weight:600; margin-top:2px; }
+  .bio { margin:14px 0; font-size:14px; color:#4b5563; line-height:1.6; }
+  .list { padding:0 24px; }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid #eee; color:var(--dark); text-decoration:none; font-size:15px; }
+  .row span.ic { width:28px; text-align:center; font-size:18px; }
+  .actions { display:flex; gap:10px; padding:16px 24px 24px; }
+  button { flex:1; padding:13px; border:0; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; }
+  .primary { background:var(--main); color:#fff; }
+  .ghost { background:#eef0f3; color:var(--dark); }
+  .hint { text-align:center; font-size:12px; color:#9ca3af; padding-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="cover"></div>
+  <img id="avatar" class="avatar" alt="">
+  <div class="info">
+    <div class="name" id="name"></div>
+    <div class="title" id="title"></div>
+    <div class="company" id="company"></div>
+    <p class="bio" id="bio"></p>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="actions">
+    <button class="ghost" id="saveBtn">儲存聯絡人</button>
+    <button class="primary" id="shareBtn">分享名片</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<script>
+/* ===== 請修改這裡 ===== */
+const LIFF_ID = "YOUR_LIFF_ID";          // LINE Developers Console 取得
+const CARD = {
+  name:    "林曉旻",
+  title:   "學生",
+  company: "台灣科技大學",
+  bio:     "我愛貓貓",
+  phone:   "",
+  email:   "M11405101@gmail.com",
+  website: "",
+  address: "",
+  avatar:  "",   // 留空則使用 LINE 個人頭像;或填入圖片網址
+};
+/* ===================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(avatarUrl) {
+  $("name").textContent = CARD.name;
+  $("title").textContent = CARD.title;
+  $("company").textContent = CARD.company;
+  $("bio").textContent = CARD.bio;
+  $("avatar").src = CARD.avatar || avatarUrl || "";
+  const rows = [
+    ["📞", CARD.phone,   "tel:" + CARD.phone.replace(/[^\d+]/g, "")],
+    ["✉️", CARD.email,   "mailto:" + CARD.email],
+    ["🌐", CARD.website, CARD.website],
+    ["📍", CARD.address, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CARD.address)],
+  ];
+  $("list").innerHTML = rows.filter(r => r[1]).map(r =>
+    `<a class="row" href="${esc(r[2])}" target="_blank" rel="noopener"><span class="ic">${r[0]}</span>${esc(r[1])}</a>`
+  ).join("");
+}
+
+function flexMessage(avatarUrl) {
+  const img = CARD.avatar || avatarUrl || "https://via.placeholder.com/300";
+  const btn = (label, uri) => ({ type:"button", style:"link", height:"sm", action:{ type:"uri", label, uri } });
+  const buttons = [];
+  if (CARD.phone)   buttons.push(btn("撥打電話", "tel:" + CARD.phone.replace(/[^\d+]/g, "")));
+  if (CARD.website) buttons.push(btn("造訪網站", CARD.website));
+  buttons.push(btn("開啟完整名片", "https://liff.line.me/" + LIFF_ID));
+  return {
+    type: "flex",
+    altText: `${CARD.name} 的電子名片`,
+    contents: {
+      type: "bubble",
+      hero: { type:"image", url: img, size:"full", aspectRatio:"20:13", aspectMode:"cover" },
+      body: {
+        type:"box", layout:"vertical", spacing:"sm",
+        contents: [
+          { type:"text", text: CARD.name, weight:"bold", size:"xl" },
+          { type:"text", text: CARD.title, size:"sm", color:"#6b7280" },
+          { type:"text", text: CARD.company, size:"sm", color:"#06c755", weight:"bold" },
+          { type:"separator", margin:"md" },
+          ...(CARD.phone ? [{ type:"text", text: "📞 " + CARD.phone, size:"sm", margin:"md" }] : []),
+          { type:"text", text: "✉️ " + CARD.email, size:"sm", wrap:true, margin:"md" },
+        ],
+      },
+      footer: { type:"box", layout:"vertical", spacing:"none", contents: buttons },
+    },
+  };
+}
+
+function saveVCard() {
+  const v = ["BEGIN:VCARD","VERSION:3.0",
+    `FN:${CARD.name}`, `ORG:${CARD.company}`, `TITLE:${CARD.title}`,
+    CARD.phone   && `TEL;TYPE=CELL:${CARD.phone}`,
+    CARD.email   && `EMAIL:${CARD.email}`,
+    CARD.website && `URL:${CARD.website}`,
+    CARD.address && `ADR;TYPE=WORK:;;${CARD.address};;;;`,
+    "END:VCARD"].filter(Boolean).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([v], { type:"text/vcard" }));
+  a.download = CARD.name + ".vcf";
+  a.click();
+}
+
+async function main() {
+  let avatarUrl = "";
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn() && liff.isInClient() === false) {
+      // 外部瀏覽器:不強制登入,直接顯示名片
+    } else if (liff.isLoggedIn()) {
+      const p = await liff.getProfile();
+      avatarUrl = p.pictureUrl || "";
+    }
+  } catch (e) {
+    $("hint").textContent = "LIFF 初始化失敗(請確認 LIFF_ID):" + e.message;
+  }
+  render(avatarUrl);
+
+  $("saveBtn").onclick = saveVCard;
+  $("shareBtn").onclick = async () => {
+    if (!window.liff || !liff.isApiAvailable("shareTargetPicker")) {
+      $("hint").textContent = "請在 LINE 內開啟,並於 Console 啟用 shareTargetPicker。";
+      return;
+    }
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    try {
+      const r = await liff.shareTargetPicker([flexMessage(avatarUrl)]);
+      $("hint").textContent = r ? "已分享!" : "已取消分享";
+    } catch (e) { $("hint").textContent = "分享失敗:" + e.message; }
+  };
+}
+main();
+</script>
+</body>
+</html>
