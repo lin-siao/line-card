@@ -217,6 +217,7 @@ function flexMessage(avatarUrl) {
   const b3 = {
     type:"bubble",
     header: header(LIKES.emoji + " " + LIKES.title, "#ef6c00"),
+    hero:{ type:"image", url:FALLBACK_IMG, size:"full", aspectRatio:"20:13", aspectMode:"fit", backgroundColor:"#f0fff4" },
     body:{ type:"box", layout:"vertical", spacing:"md", contents:[
       txt(LIKES.sub, { size:"sm", color:"#6b7280" }),
       txt(LIKES.tags.join("  "), { size:"sm" }),
