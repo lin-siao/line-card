@@ -36,7 +36,8 @@
   .fact span { color:var(--dark); text-align:right; }
   .tags { display:flex; flex-wrap:wrap; gap:8px; padding:0 24px 16px; }
   .tag { background:#f3f4f6; border-radius:999px; padding:7px 14px; font-size:14px; color:var(--dark); }
-  .big { font-size:64px; text-align:center; padding:18px 0 0; }
+  .big { font-size:48px; text-align:center; padding:18px 0 0; }
+  .pet { display:block; margin:8px auto 0; height:170px; width:auto; max-width:60%; border-radius:16px; object-fit:contain; background:#f0fff4; }
   .dots { display:flex; justify-content:center; gap:8px; padding:6px 0; }
   .dot { width:8px; height:8px; border-radius:50%; background:#cbd5e1; transition:.2s; }
   .dot.on { background:var(--main); width:22px; border-radius:4px; }
@@ -77,6 +78,8 @@
     <section class="slide"><div class="card">
       <div class="cover cat"></div>
       <div class="big" id="bigEmoji"></div>
+      <img src="pet.png" alt="我的插畫" class="pet">
+
       <div class="page-title" style="text-align:center" id="likeTitle"></div>
       <div class="page-sub" style="text-align:center" id="likeSub"></div>
       <div class="tags" id="tags" style="justify-content:center"></div>
