@@ -3,51 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>電子名片</title>
+<title>林曉旻的電子名片</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
   :root { --main:#06c755; --dark:#1f2937; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; background:#f0f2f5; min-height:100vh; display:flex; justify-content:center; padding:20px; }
-  .card { width:100%; max-width:380px; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.12); align-self:flex-start; }
+  html,body { height:100%; }
+  body { font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; background:#f0f2f5; display:flex; flex-direction:column; align-items:center; padding:16px 0; }
+  .wrap { width:100%; max-width:400px; display:flex; flex-direction:column; flex:1; min-height:0; }
+  .slider { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; flex:1; min-height:0; }
+  .slider::-webkit-scrollbar { display:none; }
+  .slide { flex:0 0 100%; scroll-snap-align:center; padding:4px 16px 8px; overflow-y:auto; }
+  .card { background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.12); min-height:100%; }
   .cover { height:110px; background:linear-gradient(135deg,var(--main),#0a8f3f); }
+  .cover.cat { background:linear-gradient(135deg,#f59e0b,#ef6c00); }
+  .cover.about { background:linear-gradient(135deg,#6366f1,#4338ca); }
   .avatar { width:104px; height:104px; border-radius:50%; border:4px solid #fff; margin:-52px auto 0; display:block; object-fit:cover; background:#ddd; }
   .info { text-align:center; padding:12px 24px 8px; }
   .name { font-size:24px; font-weight:700; color:var(--dark); }
   .title { color:#6b7280; margin-top:4px; }
   .company { color:var(--main); font-weight:600; margin-top:2px; }
   .bio { margin:14px 0; font-size:14px; color:#4b5563; line-height:1.6; }
-  .list { padding:0 24px; }
+  .list { padding:0 24px 16px; }
   .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid #eee; color:var(--dark); text-decoration:none; font-size:15px; }
-  .row span.ic { width:28px; text-align:center; font-size:18px; }
-  .actions { display:flex; gap:10px; padding:16px 24px 24px; }
+  .row .ic { width:28px; text-align:center; font-size:18px; }
+  .page-title { font-size:22px; font-weight:700; color:var(--dark); padding:20px 24px 4px; }
+  .page-sub { color:#6b7280; font-size:14px; padding:0 24px 12px; }
+  .section { padding:0 24px 16px; }
+  .section p { font-size:15px; line-height:1.8; color:#374151; }
+  .fact { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid #eee; font-size:15px; }
+  .fact b { color:#6b7280; font-weight:500; flex-shrink:0; }
+  .fact span { color:var(--dark); text-align:right; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; padding:0 24px 16px; }
+  .tag { background:#f3f4f6; border-radius:999px; padding:7px 14px; font-size:14px; color:var(--dark); }
+  .big { font-size:64px; text-align:center; padding:18px 0 0; }
+  .dots { display:flex; justify-content:center; gap:8px; padding:6px 0; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#cbd5e1; transition:.2s; }
+  .dot.on { background:var(--main); width:22px; border-radius:4px; }
+  .actions { display:flex; gap:10px; padding:6px 16px 4px; }
   button { flex:1; padding:13px; border:0; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; }
   .primary { background:var(--main); color:#fff; }
-  .ghost { background:#eef0f3; color:var(--dark); }
-  .hint { text-align:center; font-size:12px; color:#9ca3af; padding-bottom:14px; }
+  .ghost { background:#e5e7eb; color:var(--dark); }
+  .hint { text-align:center; font-size:12px; color:#9ca3af; min-height:18px; padding:4px 0; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="cover"></div>
-  <img id="avatar" class="avatar" alt="">
-  <div class="info">
-    <div class="name" id="name"></div>
-    <div class="title" id="title"></div>
-    <div class="company" id="company"></div>
-    <p class="bio" id="bio"></p>
+<div class="wrap">
+  <div class="slider" id="slider">
+
+    <!-- 第 1 頁:名片 -->
+    <section class="slide"><div class="card">
+      <div class="cover"></div>
+      <img id="avatar" class="avatar" alt="">
+      <div class="info">
+        <div class="name" id="name"></div>
+        <div class="title" id="title"></div>
+        <div class="company" id="company"></div>
+        <p class="bio" id="bio"></p>
+      </div>
+      <div class="list" id="list"></div>
+    </div></section>
+
+    <!-- 第 2 頁:關於我 -->
+    <section class="slide"><div class="card">
+      <div class="cover about"></div>
+      <div class="page-title">關於我</div>
+      <div class="page-sub" id="aboutSub"></div>
+      <div class="section"><p id="aboutText"></p></div>
+      <div class="list" id="facts"></div>
+    </div></section>
+
+    <!-- 第 3 頁:我愛貓貓 -->
+    <section class="slide"><div class="card">
+      <div class="cover cat"></div>
+      <div class="big" id="bigEmoji"></div>
+      <div class="page-title" style="text-align:center" id="likeTitle"></div>
+      <div class="page-sub" style="text-align:center" id="likeSub"></div>
+      <div class="tags" id="tags" style="justify-content:center"></div>
+      <div class="section"><p id="likeText"></p></div>
+      <div class="list" id="contact"></div>
+    </div></section>
+
   </div>
-  <div class="list" id="list"></div>
+
+  <div class="dots" id="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
   <div class="actions">
     <button class="ghost" id="saveBtn">儲存聯絡人</button>
     <button class="primary" id="shareBtn">分享名片</button>
   </div>
-  <div class="hint" id="hint"></div>
+  <div class="hint" id="hint">左右滑動看更多 →</div>
 </div>
 
 <script>
 /* ===== 請修改這裡 ===== */
-const LIFF_ID = "2013016364-IdiKTlKr";          // LINE Developers Console 取得
+const LIFF_ID = "2013016364-IdiKTlKr";
 const CARD = {
   name:    "林曉旻",
   title:   "學生",
@@ -59,26 +108,61 @@ const CARD = {
   address: "",
   avatar:  "",   // 留空則使用 LINE 個人頭像;或填入圖片網址
 };
+// 第 2 頁:關於我
+const ABOUT = {
+  sub:   "認識一下我",
+  text:  "我是林曉旻,目前就讀台灣科技大學。喜歡學習新事物,也喜歡把生活過得有趣。歡迎跟我聊聊!",
+  facts: [
+    ["姓名", "林曉旻"],
+    ["學校", "台灣科技大學"],
+    ["身分", "學生"],
+    ["興趣", "貓貓"],
+  ],
+};
+// 第 3 頁:我愛貓貓
+const LIKES = {
+  emoji: "🐱",
+  title: "我愛貓貓",
+  sub:   "貓奴日常",
+  tags:  ["🐾 摸貓", "😻 看貓影片", "📸 拍貓照", "🐟 貓罐罐"],
+  text:  "貓咪是我的快樂來源。如果你也喜歡貓,歡迎聯絡我,一起分享貓貓的可愛日常!",
+};
 /* ===================== */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function render(avatarUrl) {
-  $("name").textContent = CARD.name;
-  $("title").textContent = CARD.title;
-  $("company").textContent = CARD.company;
-  $("bio").textContent = CARD.bio;
-  $("avatar").src = CARD.avatar || avatarUrl || "";
+function contactRows() {
   const rows = [
     ["📞", CARD.phone,   "tel:" + CARD.phone.replace(/[^\d+]/g, "")],
     ["✉️", CARD.email,   "mailto:" + CARD.email],
     ["🌐", CARD.website, CARD.website],
     ["📍", CARD.address, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CARD.address)],
   ];
-  $("list").innerHTML = rows.filter(r => r[1]).map(r =>
+  return rows.filter(r => r[1]).map(r =>
     `<a class="row" href="${esc(r[2])}" target="_blank" rel="noopener"><span class="ic">${r[0]}</span>${esc(r[1])}</a>`
   ).join("");
+}
+
+function render(avatarUrl) {
+  // 第 1 頁
+  $("name").textContent = CARD.name;
+  $("title").textContent = CARD.title;
+  $("company").textContent = CARD.company;
+  $("bio").textContent = CARD.bio;
+  $("avatar").src = CARD.avatar || avatarUrl || "";
+  $("list").innerHTML = contactRows();
+  // 第 2 頁
+  $("aboutSub").textContent = ABOUT.sub;
+  $("aboutText").textContent = ABOUT.text;
+  $("facts").innerHTML = ABOUT.facts.map(f => `<div class="fact"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+  // 第 3 頁
+  $("bigEmoji").textContent = LIKES.emoji;
+  $("likeTitle").textContent = LIKES.title;
+  $("likeSub").textContent = LIKES.sub;
+  $("tags").innerHTML = LIKES.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("");
+  $("likeText").textContent = LIKES.text;
+  $("contact").innerHTML = contactRows();
 }
 
 function flexMessage(avatarUrl) {
@@ -124,18 +208,26 @@ function saveVCard() {
   a.click();
 }
 
+// 滑動時更新頁碼點
+const slider = $("slider");
+slider.addEventListener("scroll", () => {
+  const i = Math.round(slider.scrollLeft / slider.clientWidth);
+  document.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("on", k === i));
+  if (i > 0) $("hint").textContent = "";
+}, { passive:true });
+document.querySelectorAll(".dot").forEach((d, k) =>
+  d.addEventListener("click", () => slider.scrollTo({ left: k * slider.clientWidth, behavior:"smooth" })));
+
 async function main() {
   let avatarUrl = "";
   try {
     await liff.init({ liffId: LIFF_ID });
-    if (!liff.isLoggedIn() && liff.isInClient() === false) {
-      // 外部瀏覽器:不強制登入,直接顯示名片
-    } else if (liff.isLoggedIn()) {
+    if (liff.isLoggedIn()) {
       const p = await liff.getProfile();
       avatarUrl = p.pictureUrl || "";
     }
   } catch (e) {
-    $("hint").textContent = "LIFF 初始化失敗(請確認 LIFF_ID):" + e.message;
+    $("hint").textContent = "LIFF 初始化失敗:" + e.message;
   }
   render(avatarUrl);
 
@@ -152,6 +244,7 @@ async function main() {
     } catch (e) { $("hint").textContent = "分享失敗:" + e.message; }
   };
 }
+render("");   // 先顯示內容,不必等 LIFF 初始化
 main();
 </script>
 </body>
