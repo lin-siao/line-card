@@ -18,7 +18,7 @@
   .cover { height:110px; background:linear-gradient(135deg,var(--main),#0a8f3f); }
   .cover.cat { background:linear-gradient(135deg,#f59e0b,#ef6c00); }
   .cover.about { background:linear-gradient(135deg,#6366f1,#4338ca); }
-  .avatar { width:104px; height:104px; border-radius:50%; border:4px solid #fff; margin:-52px auto 0; display:block; object-fit:cover; background:#ddd; }
+  .avatar { width:104px; height:104px; border-radius:50%; border:4px solid #fff; margin:-52px auto 0; display:block; object-fit:cover; object-position:top; background:#ddd; }
   .info { text-align:center; padding:12px 24px 8px; }
   .name { font-size:24px; font-weight:700; color:var(--dark); }
   .title { color:#6b7280; margin-top:4px; }
@@ -100,6 +100,7 @@
 <script>
 /* ===== 請修改這裡 ===== */
 const LIFF_ID = "2013016364-IdiKTlKr";
+const FALLBACK_IMG = "https://lin-siao.github.io/line-card/pet.png";  // 抓不到 LINE 頭像時使用
 const CARD = {
   name:    "林曉旻",
   title:   "學生",
@@ -153,7 +154,7 @@ function render(avatarUrl) {
   $("title").textContent = CARD.title;
   $("company").textContent = CARD.company;
   $("bio").textContent = CARD.bio;
-  $("avatar").src = CARD.avatar || avatarUrl || "";
+  $("avatar").src = CARD.avatar || avatarUrl || FALLBACK_IMG;
   $("list").innerHTML = contactRows();
   // 第 2 頁
   $("aboutSub").textContent = ABOUT.sub;
@@ -169,7 +170,7 @@ function render(avatarUrl) {
 }
 
 function flexMessage(avatarUrl) {
-  const img = CARD.avatar || avatarUrl || "https://via.placeholder.com/300";
+  const img = CARD.avatar || avatarUrl || FALLBACK_IMG;
   const btn = (label, uri) => ({ type:"button", style:"link", height:"sm", action:{ type:"uri", label, uri } });
   const buttons = [];
   if (CARD.phone)   buttons.push(btn("撥打電話", "tel:" + CARD.phone.replace(/[^\d+]/g, "")));
@@ -226,8 +227,12 @@ async function main() {
   try {
     await liff.init({ liffId: LIFF_ID });
     if (liff.isLoggedIn()) {
-      const p = await liff.getProfile();
-      avatarUrl = p.pictureUrl || "";
+      try {
+        const p = await liff.getProfile();
+        avatarUrl = p.pictureUrl || "";
+      } catch (e) {
+        $("hint").textContent = "無法取得 LINE 頭像:" + e.message;
+      }
     }
   } catch (e) {
     $("hint").textContent = "LIFF 初始化失敗:" + e.message;
