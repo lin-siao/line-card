@@ -171,30 +171,64 @@ function render(avatarUrl) {
 
 function flexMessage(avatarUrl) {
   const img = CARD.avatar || avatarUrl || FALLBACK_IMG;
-  const btn = (label, uri) => ({ type:"button", style:"link", height:"sm", action:{ type:"uri", label, uri } });
-  const buttons = [];
-  if (CARD.phone)   buttons.push(btn("撥打電話", "tel:" + CARD.phone.replace(/[^\d+]/g, "")));
-  if (CARD.website) buttons.push(btn("造訪網站", CARD.website));
-  buttons.push(btn("開啟完整名片", "https://liff.line.me/" + LIFF_ID));
+  const liffUrl = "https://liff.line.me/" + LIFF_ID;
+  const txt = (text, o = {}) => ({ type:"text", text, wrap:true, ...o });
+  const btn = (label, uri, o = {}) => ({ type:"button", style:"link", height:"sm", action:{ type:"uri", label, uri }, ...o });
+  const header = (label, color) => ({
+    type:"box", layout:"vertical", backgroundColor:color, height:"110px", justifyContent:"flex-end", paddingAll:"20px",
+    contents:[ txt(label, { color:"#ffffff", weight:"bold", size:"xl" }) ],
+  });
+
+  // 第 1 張:名片
+  const b1 = {
+    type:"bubble",
+    hero:{ type:"image", url:img, size:"full", aspectRatio:"20:13", aspectMode:"cover" },
+    body:{ type:"box", layout:"vertical", spacing:"sm", contents:[
+      txt(CARD.name, { weight:"bold", size:"xl" }),
+      txt(CARD.title, { size:"sm", color:"#6b7280" }),
+      txt(CARD.company, { size:"sm", color:"#06c755", weight:"bold" }),
+      txt(CARD.bio, { size:"sm", color:"#4b5563", margin:"md" }),
+      { type:"separator", margin:"md" },
+      ...(CARD.phone ? [txt("📞 " + CARD.phone, { size:"sm", margin:"md" })] : []),
+      txt("✉️ " + CARD.email, { size:"sm", margin:"md" }),
+    ]},
+    footer:{ type:"box", layout:"vertical", spacing:"sm", contents:[
+      { type:"button", style:"primary", color:"#06c755", height:"sm", action:{ type:"uri", label:"開啟完整名片", uri:liffUrl } },
+      btn("寄 Email", "mailto:" + CARD.email),
+    ]},
+  };
+
+  // 第 2 張:關於我
+  const b2 = {
+    type:"bubble",
+    header: header("關於我", "#4338ca"),
+    body:{ type:"box", layout:"vertical", spacing:"md", contents:[
+      txt(ABOUT.text, { size:"sm", color:"#374151" }),
+      { type:"separator" },
+      ...ABOUT.facts.map(f => ({ type:"box", layout:"horizontal", contents:[
+        txt(f[0], { size:"sm", color:"#6b7280", flex:2 }),
+        txt(f[1], { size:"sm", flex:5, align:"end" }),
+      ]})),
+    ]},
+    footer:{ type:"box", layout:"vertical", contents:[ btn("查看更多", liffUrl) ] },
+  };
+
+  // 第 3 張:我愛狗狗
+  const b3 = {
+    type:"bubble",
+    header: header(LIKES.emoji + " " + LIKES.title, "#ef6c00"),
+    body:{ type:"box", layout:"vertical", spacing:"md", contents:[
+      txt(LIKES.sub, { size:"sm", color:"#6b7280" }),
+      txt(LIKES.tags.join("  "), { size:"sm" }),
+      txt(LIKES.text, { size:"sm", color:"#374151" }),
+    ]},
+    footer:{ type:"box", layout:"vertical", contents:[ btn("開啟完整名片", liffUrl) ] },
+  };
+
   return {
-    type: "flex",
-    altText: `${CARD.name} 的電子名片`,
-    contents: {
-      type: "bubble",
-      hero: { type:"image", url: img, size:"full", aspectRatio:"20:13", aspectMode:"cover" },
-      body: {
-        type:"box", layout:"vertical", spacing:"sm",
-        contents: [
-          { type:"text", text: CARD.name, weight:"bold", size:"xl" },
-          { type:"text", text: CARD.title, size:"sm", color:"#6b7280" },
-          { type:"text", text: CARD.company, size:"sm", color:"#06c755", weight:"bold" },
-          { type:"separator", margin:"md" },
-          ...(CARD.phone ? [{ type:"text", text: "📞 " + CARD.phone, size:"sm", margin:"md" }] : []),
-          { type:"text", text: "✉️ " + CARD.email, size:"sm", wrap:true, margin:"md" },
-        ],
-      },
-      footer: { type:"box", layout:"vertical", spacing:"none", contents: buttons },
-    },
+    type:"flex",
+    altText:`${CARD.name} 的電子名片`,
+    contents:{ type:"carousel", contents:[b1, b2, b3] },
   };
 }
 
